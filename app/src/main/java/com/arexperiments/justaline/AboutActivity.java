@@ -52,19 +52,15 @@ public class AboutActivity extends BaseActivity implements View.OnClickListener 
 
     @Override
     public void onClick(View view) {
-        switch (view.getId()) {
-            case R.id.close_button:
-                onBackPressed();
-                break;
-            case R.id.container_privacy_policy:
-                openUrl(R.string.privacy_policy_url);
-                break;
-            case R.id.container_terms:
-                openUrl(R.string.terms_url);
-                break;
-            case R.id.container_source_licenses:
-                startSourceActivity();
-                break;
+        int id = view.getId();
+        if (id == R.id.close_button) {
+            onBackPressed();
+        } else if (id == R.id.container_privacy_policy) {
+            openUrl(R.string.privacy_policy_url);
+        } else if (id == R.id.container_terms) {
+            openUrl(R.string.terms_url);
+        } else if (id == R.id.container_source_licenses) {
+            startSourceActivity();
         }
     }
 

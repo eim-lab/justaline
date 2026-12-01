@@ -16,7 +16,7 @@ package com.arexperiments.justaline.view;
 
 import android.animation.Animator;
 import android.content.Context;
-import android.support.constraint.ConstraintLayout;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import android.util.AttributeSet;
 import android.util.Pair;
 import android.util.TypedValue;
@@ -165,19 +165,16 @@ public class BrushSelector extends ConstraintLayout implements View.OnClickListe
     public void onClick(View view) {
 
         AppSettings.LineWidth lineWidth = null;
-        switch (view.getId()) {
-            case R.id.brush_button:
-                toggleBrushSelectorVisibility();
-                return;
-            case R.id.brush_selection_small:
-                lineWidth = AppSettings.LineWidth.SMALL;
-                break;
-            case R.id.brush_selection_medium:
-                lineWidth = AppSettings.LineWidth.MEDIUM;
-                break;
-            case R.id.brush_selection_large:
-                lineWidth = AppSettings.LineWidth.LARGE;
-                break;
+        int id = view.getId();
+        if (id == R.id.brush_button) {
+            toggleBrushSelectorVisibility();
+            return;
+        } else if (id == R.id.brush_selection_small) {
+            lineWidth = AppSettings.LineWidth.SMALL;
+        } else if (id == R.id.brush_selection_medium) {
+            lineWidth = AppSettings.LineWidth.MEDIUM;
+        } else if (id == R.id.brush_selection_large) {
+            lineWidth = AppSettings.LineWidth.LARGE;
         }
 
         onBrushSizeSelected(lineWidth);

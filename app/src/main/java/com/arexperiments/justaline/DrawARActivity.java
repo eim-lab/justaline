@@ -26,7 +26,7 @@ import android.opengl.Matrix;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.MotionEvent;
@@ -1076,37 +1076,27 @@ public class DrawARActivity extends BaseActivity
     public void onClick(View v) {
         boolean hideOverflow = true;
         boolean hidePairToolTip = true;
-        switch (v.getId()) {
-            case R.id.button_overflow_menu:
-                toggleOverflowMenu();
-                hideOverflow = false;
-                break;
-            case R.id.menu_item_clear:
-                onClickClear();
-                break;
-            case R.id.menu_item_about:
-                Intent intent = new Intent(this, AboutActivity.class);
-                startActivity(intent);
-                break;
-            case R.id.menu_item_share_app:
-                shareApp();
-                mAnalytics.send(AnalyticsEvents.EVENT_TAPPED_SHARE_APP);
-                break;
-//            case R.id.menu_item_crash:
-//                throw new RuntimeException("Intentional crash from overflow menu option");
-//            case R.id.menu_item_hide_ui:
-//                findViewById(R.id.draw_container).setVisibility(View.INVISIBLE);
-//                break;
-            case R.id.button_pair:
-                if (mPairSessionManager.isInRoom()) {
-                    LeaveRoomDialog.newInstance().show(this);
-                } else if (mPairButtonToolTip.getVisibility() == View.GONE) {
-                    mPairButtonToolTip.show();
-                    mPairButton.setContentDescription(getString(R.string.content_description_close_join_friend_menu));
-                    mPairButton.setAccessibilityTraversalBefore(R.id.pair_tooltip_title);
-                    hidePairToolTip = false;
-                }
-                break;
+        int id = v.getId();
+        if (id == R.id.button_overflow_menu) {
+            toggleOverflowMenu();
+            hideOverflow = false;
+        } else if (id == R.id.menu_item_clear) {
+            onClickClear();
+        } else if (id == R.id.menu_item_about) {
+            Intent intent = new Intent(this, AboutActivity.class);
+            startActivity(intent);
+        } else if (id == R.id.menu_item_share_app) {
+            shareApp();
+            mAnalytics.send(AnalyticsEvents.EVENT_TAPPED_SHARE_APP);
+        } else if (id == R.id.button_pair) {
+            if (mPairSessionManager.isInRoom()) {
+                LeaveRoomDialog.newInstance().show(this);
+            } else if (mPairButtonToolTip.getVisibility() == View.GONE) {
+                mPairButtonToolTip.show();
+                mPairButton.setContentDescription(getString(R.string.content_description_close_join_friend_menu));
+                mPairButton.setAccessibilityTraversalBefore(R.id.pair_tooltip_title);
+                hidePairToolTip = false;
+            }
         }
         mBrushSelector.close();
         if (hideOverflow) {
