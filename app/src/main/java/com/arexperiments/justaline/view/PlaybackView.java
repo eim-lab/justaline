@@ -25,9 +25,9 @@ import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Environment;
-import android.support.annotation.NonNull;
-import android.support.constraint.ConstraintLayout;
-import android.support.v4.content.FileProvider;
+import androidx.annotation.NonNull;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.content.FileProvider;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.Surface;
@@ -259,18 +259,15 @@ public class PlaybackView extends ConstraintLayout implements View.OnClickListen
 
     @Override
     public void onClick(View v) {
-        switch (v.getId()) {
-            case R.id.close_button:
-                close();
-                break;
-            case R.id.layout_share:
-                share(mUri);
-                mAnalytics.send(AnalyticsEvents.EVENT_TAPPED_SHARE_RECORDING);
-                break;
-            case R.id.layout_save:
-                save(mVideoFile);
-                mAnalytics.send(AnalyticsEvents.EVENT_TAPPED_SAVE);
-                break;
+        int id = v.getId();
+        if (id == R.id.close_button) {
+            close();
+        } else if (id == R.id.layout_share) {
+            share(mUri);
+            mAnalytics.send(AnalyticsEvents.EVENT_TAPPED_SHARE_RECORDING);
+        } else if (id == R.id.layout_save) {
+            save(mVideoFile);
+            mAnalytics.send(AnalyticsEvents.EVENT_TAPPED_SAVE);
         }
     }
 

@@ -57,6 +57,9 @@ public class GlobalRoomManager extends RoomManager {
     @Override
     public boolean joinRoom(final RoomData roomData, final String uid, final boolean isPairing,
                             final PartnerListener partnerListener, final PartnerDetectionListener partnerDetectionListener) {
+        if (app == null) {
+            return false;
+        }
         isHost = false;
         this.isPairing = isPairing;
 

@@ -1,30 +1,47 @@
-apply plugin: 'com.android.application'
+plugins {
+    id 'com.android.application'
+}
 
-def API_KEY = '"' + ApiKey + '"' ?: '"Define your ApiKey in gradle.properties"'
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'com.google.firebase.crashlytics'
+}
+
+def API_KEY = '"' + (project.hasProperty('ApiKey') ? ApiKey : "Define your ApiKey in gradle.properties") + '"'
 
 android {
-    compileSdkVersion 27
-    buildToolsVersion '27.0.3'
+    namespace 'com.arexperiments.justaline'
+    compileSdk 35
+
+    buildFeatures {
+        buildConfig true
+    }
 
     defaultConfig {
         applicationId "com.arexperiments.justaline"
-        minSdkVersion 24
-        targetSdkVersion 27
-        versionCode 40
-        versionName "2.0.0"
+        minSdk 24
+        targetSdk 35
+        versionCode 60
+        versionName "2.0.1"
         manifestPlaceholders = [screenOrientation: "portrait"]
     }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
     buildTypes {
         release {
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     flavorDimensions "mode"
     productFlavors {
         sandbox {
             dimension "mode"
-            applicationIdSuffix "sandbox"
+            applicationIdSuffix ".sandbox"
             versionNameSuffix "-sandbox"
             buildConfigField "boolean", "GLOBAL", "true"
             buildConfigField "boolean", "SHOW_NAVIGATION", "false"
@@ -44,25 +61,25 @@ android {
 }
 
 dependencies {
-    compile project(':vecmath')
+    implementation project(':vecmath')
     implementation fileTree(dir: '../libs', include: ['*.aar'])
 
-    implementation 'com.google.ar:core:1.2.0'
-    implementation 'com.android.support:appcompat-v7:27.1.1'
-    implementation 'com.android.support:design:27.1.1'
-    implementation 'com.android.support:support-v4:27.1.1'
-    implementation 'com.android.support.constraint:constraint-layout:1.1.0'
+    implementation 'com.google.ar:core:1.47.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.0'
 
-    implementation 'com.uncorkedstudios.android:recordable-surfaceview:1.1.1'
-    implementation 'com.google.code.gson:gson:2.8.2'
+    implementation 'com.google.code.gson:gson:2.11.0'
 
-    implementation 'com.google.firebase:firebase-core:15.0.2'
-    implementation 'com.google.firebase:firebase-database:15.0.1'
-    implementation 'com.google.firebase:firebase-auth:15.1.0'
-    implementation 'com.google.firebase:firebase-crash:15.0.2'
-    implementation 'com.google.android.gms:play-services-nearby:15.0.1'
+    // Import the Firebase BoM
+    implementation platform('com.google.firebase:firebase-bom:33.9.0')
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-database'
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-crashlytics'
 
-    implementation 'com.airbnb.android:lottie:2.5.3'
+    implementation 'com.google.android.gms:play-services-nearby:19.3.0'
+
+    implementation 'com.airbnb.android:lottie:6.6.2'
 }
-
-apply plugin: 'com.google.gms.google-services'

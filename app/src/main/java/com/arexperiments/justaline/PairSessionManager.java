@@ -22,7 +22,7 @@ import android.content.IntentFilter;
 import android.net.ConnectivityManager;
 import android.os.Handler;
 import android.os.Looper;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.util.Log;
 
 import com.arexperiments.justaline.analytics.AnalyticsEvents;
@@ -138,7 +138,12 @@ public class PairSessionManager
     };
 
     public PairSessionManager(Context context) {
-        mFirebaseAuth = FirebaseAuth.getInstance();
+        try {
+            mFirebaseAuth = FirebaseAuth.getInstance();
+        } catch (IllegalStateException e) {
+            Log.d(TAG, "FirebaseAuth not initialized: " + e.getMessage());
+            mFirebaseAuth = null;
+        }
         mRoomDbManager = createRoomManager(context);
     }
 
@@ -179,6 +184,10 @@ public class PairSessionManager
     }
 
     public void login(Activity activity) {
+        if (mFirebaseAuth == null) {
+            Log.d(TAG, "FirebaseAuth is null, skipping login");
+            return;
+        }
 
         FirebaseUser currentUser = mFirebaseAuth.getCurrentUser();
         if (currentUser != null) {
@@ -192,6 +201,9 @@ public class PairSessionManager
     boolean mLogInInProgress = false;
 
     void loginAnonymously(final Activity activity) {
+        if (mFirebaseAuth == null) {
+            return;
+        }
         mLogInInProgress = true;
         mFirebaseAuth.signInAnonymously()
                 .addOnCompleteListener(activity, new OnCompleteListener<AuthResult>() {
@@ -200,8 +212,10 @@ public class PairSessionManager
                         mLogInInProgress = false;
                         if (task.isSuccessful()) {
                             // Sign in success, update UI with the signed-in user's information
-                            FirebaseUser user = mFirebaseAuth.getCurrentUser();
-                            mUserUid = user.getUid();
+                            FirebaseUser user = mFirebaseAuth != null ? mFirebaseAuth.getCurrentUser() : null;
+                            if (user != null) {
+                                mUserUid = user.getUid();
+                            }
 
                             // if pairing has started, continue now that user is logged in
                             if (mPairedOrPairing == PairedState.PAIRING) {

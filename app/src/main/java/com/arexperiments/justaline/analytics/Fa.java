@@ -15,14 +15,14 @@
 package com.arexperiments.justaline.analytics;
 
 import android.os.Bundle;
-import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import android.util.Log;
 
 import com.arexperiments.justaline.App;
 import com.arexperiments.justaline.BuildConfig;
 import com.google.firebase.analytics.FirebaseAnalytics;
-import com.google.firebase.crash.FirebaseCrash;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 
 /**
@@ -53,15 +53,17 @@ public class Fa {
     @SuppressWarnings("MissingPermission")
     private Fa() {
         if (!BuildConfig.DEBUG) {
-
-            Log.d(TAG, "FirebaseAnalytics and FirebaseCrash active");
-
-            // cache reference to FirebaseAnalytics
-            fa = FirebaseAnalytics.getInstance(App.get());
-
+            try {
+                Log.d(TAG, "FirebaseAnalytics and FirebaseCrashlytics active");
+                // cache reference to FirebaseAnalytics
+                fa = FirebaseAnalytics.getInstance(App.get());
+            } catch (Exception e) {
+                Log.d(TAG, "Firebase Analytics not initialized: " + e.getMessage());
+                fa = null;
+            }
         } else {
 
-            Log.v(TAG, "FirebaseAnalytics and FirebaseCrash inactive");
+            Log.v(TAG, "FirebaseAnalytics and FirebaseCrashlytics inactive");
         }
     }
 
@@ -134,7 +136,11 @@ public class Fa {
         if (BuildConfig.DEBUG) {
             return;
         }
-        FirebaseCrash.report(throwable);
+        try {
+            FirebaseCrashlytics.getInstance().recordException(throwable);
+        } catch (Exception e) {
+            Log.e(TAG, "FirebaseCrashlytics not initialized", e);
+        }
     }
 
     /**
@@ -146,8 +152,12 @@ public class Fa {
             return;
         }
 
-        FirebaseCrash.logcat(Log.WARN, TAG, logMessage);
-        FirebaseCrash.report(throwable);
+        try {
+            FirebaseCrashlytics.getInstance().log(logMessage);
+            FirebaseCrashlytics.getInstance().recordException(throwable);
+        } catch (Exception e) {
+            Log.e(TAG, "FirebaseCrashlytics not initialized", e);
+        }
     }
 
     /**
